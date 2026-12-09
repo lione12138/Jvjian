@@ -1,19 +1,47 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>句间阅读设置</title>
 <style>
 body{width:285px;margin:0;padding:20px;background:#f8fbf8;color:#263d31;font:13px/1.7 system-ui,"Microsoft YaHei",sans-serif}h1{font-size:18px;margin:0 0 10px}p{margin:10px 0;color:#567362}label{display:flex;justify-content:space-between;align-items:center;margin:16px 0 7px}select{font:inherit}input[type=range]{width:100%;accent-color:#206d55}input[type=checkbox]{accent-color:#206d55}.hint{font-size:12px}#status{min-height:22px}
-label[hidden]{display:none}.jujian-appearance{margin-top:14px}.jujian-appearance summary{cursor:pointer;font-weight:600}input[type=color]{width:48px;height:28px}input[type=file]{max-width:100%}
-.project-links{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #d6e3da;font-size:12px}.project-links a{color:#206d55;text-underline-offset:3px}
+label[hidden]{display:none}details{margin-top:14px}summary{cursor:pointer;font-weight:600}input[type=color]{width:48px;height:28px}input[type=file]{max-width:100%}
+.project-links{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #d6e3da;font-size:12px}.project-links a,#floating-visibility{color:#206d55;text-decoration:underline;text-underline-offset:3px}
+#floating-visibility{padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.jujian-weread a{color:#206d55;text-underline-offset:3px}
+.jujian-weread input,.jujian-weread button{font:inherit}
+.jujian-weread label{display:block;margin:8px 0 4px}
+.jujian-weread input[type=password]{box-sizing:border-box;width:100%;padding:4px 8px}
+#weread-remember-label{display:flex;align-items:center;justify-content:flex-start;gap:8px}
+#weread-remember{margin:0}
 </style></head><body>
-<h1>句间 · 0.3.10</h1><p>在一栏中滚动阅读，点击虚线查看书友想法。</p>
+<h1>句间 · 0.3.35</h1><p>在一栏中滚动阅读，点击虚线查看书友想法。</p>
 <label for="enabled">启用单页阅读<input type="checkbox" id="enabled"></label>
 <label for="page-count">每个长页约含<select id="page-count"></select></label>
-<label for="fit-width">使用滚动模式的行宽<input type="checkbox" id="fit-width" checked></label>
-<div id="fixed-width" hidden><label for="width">固定页宽<span id="width-value">900px</span></label><input id="width" type="range" min="680" max="960" step="20" value="900"></div>
+<label for="page-width">页宽<select id="page-width"></select></label>
 <div id="typography"></div>
 <div id="appearance"></div>
+<div id="discussion"></div>
+<div id="floating-settings"></div>
+<details id="weread-connection" class="jujian-weread">
+  <summary>连接微信读书</summary>
+  <p class="hint">可选。开启阅读统计后，句间向微信读书发送本书 ID 和 API Key，查询进度与累计时长。请用与阅读页相同的账号获取密钥。</p>
+  <p><a href="https://weread.qq.com/r/weread-skills" target="_blank" rel="noopener noreferrer">在微信读书获取 API Key</a></p>
+  <button id="weread-authorize" type="button" hidden>允许访问微信读书接口</button>
+  <form id="weread-connect-form" hidden>
+    <div id="weread-key-entry">
+      <label for="weread-key">微信读书 API Key</label>
+      <input id="weread-key" type="password" placeholder="wrk-…" maxlength="256" autocomplete="off" spellcheck="false" required>
+    </div>
+    <label id="weread-remember-label" for="weread-remember">
+      <input id="weread-remember" type="checkbox" aria-describedby="weread-storage-hint">在此浏览器记住 API Key
+    </label>
+    <p id="weread-storage-hint" class="hint">勾选后，Key 会保存在此浏览器的扩展数据中，重启后可继续使用。请只在自己的电脑上勾选。</p>
+    <button id="weread-connect" type="submit">连接</button>
+  </form>
+  <button id="weread-disconnect" type="button" hidden>断开连接</button>
+  <p id="weread-status" class="hint" role="status"></p>
+</details>
 <p id="status" role="status"></p><p class="hint">读到页底后，点“下一页”继续。选择 1 个普通页可恢复单屏分页。</p>
 <footer class="project-links">
-  <a href="https://github.com/lione12138/Jvjian/tree/main/src" target="_blank" rel="noopener noreferrer">查看源码</a>
+  <button id="floating-visibility" type="button" disabled>隐藏</button>
+  <span id="feedback"></span>
   <a href="https://github.com/lione12138/Jvjian" target="_blank" rel="noopener noreferrer">支持一下 · GitHub Star</a>
 </footer>
-<script src="page-count.js"></script><script src="typography.js"></script><script src="appearance.js"></script><script src="popup.js"></script></body></html>
+<script src="page-count.js"></script><script src="page-width.js"></script><script src="typography.js"></script><script src="appearance.js"></script><script src="discussion.js"></script><script src="feedback.js"></script><script src="floating-settings.js"></script><script src="weread-connection.js"></script><script src="popup.js"></script></body></html>

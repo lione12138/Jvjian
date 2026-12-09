@@ -8,6 +8,9 @@
   .wr_horizontalReader_app_content { height: 100%; width: 100%; overflow: hidden; }
   .readerChapterContent_container { display: flex; flex-direction: column; align-items: center; height: 100%; }
   .readerChapterContent { position: relative; flex-shrink: 0; min-height: 0; width: 80%; max-width: calc(100vw - 224px); height: calc(100% - 132px); margin-top: 72px; }
+  @media (max-width:700px) {
+    .readerChapterContent { width:100%; max-width:100%; height:100%; margin:0; }
+  }
   .renderTargetContainer { position: relative; width: 100%; height: 100%; }
   .preRenderContent { position: absolute; visibility: hidden; }
   .preRenderContent p { font: 16px/28px monospace; }
@@ -15,7 +18,15 @@
   .wr_underline_wrapper { position: absolute; z-index: 3; cursor: pointer; border-bottom: 1px dotted; height: 24px; }
   .renderTarget_pager { position: absolute; bottom: 24px; left: 66px; right: 66px; display: flex; justify-content: space-between; }
   .reader_float_review_with_range_panel_wrapper { width: 100%; height: 100%; position: absolute; top: 0; display: flex; align-items: center; justify-content: center; }
-  .reviews_panel { background: white; border: 1px solid; padding: 8px; }
+  .reader_float_review_with_range_panel_wrapper .wr_mask { position: fixed; inset: 0; z-index: -1; }
+  .float_panel_position_wrapper { display: flex; margin: auto; }
+  .reader_float_review_with_range_panel_wrapper .reviews_panel[data-test-panel] {
+    background: white; border: 1px solid; box-sizing: border-box; width: 440px; padding: 8px;
+  }
+  .reader_float_panel_reviewDetail_content { font: 17px/28px sans-serif; }
+  .reader_float_panel_reviewDetail .ck.ck-content p { font: 17px/30px sans-serif; }
+  .reader_float_panel_reviewDetail_comment_list_item_content,
+  .reader_float_panel_reviewDetail_comment_list_item_content_reply { font: 15px/22px sans-serif; }
 </style>
 <div id="app">
   <div class="wr_horizontalReader">
@@ -88,13 +99,36 @@
   document.addEventListener('keydown', e => {
     if (['ArrowDown', 'PageDown'].includes(e.key)) next();
   });
-  underline.onclick = () => {
+  underline.onclick = event => {
+    const line = event.currentTarget.dataset.line;
+    const existing = chapter.querySelector('.reviews_panel');
+    if (existing) {
+      // A second underline refreshes the contents of the same native panel.
+      setTimeout(() => {
+        existing.querySelector('p').textContent = '段落 ' + line + ' 的想法';
+        existing.querySelector('p').style.minHeight = '100px';
+      }, 120);
+      return;
+    }
     const wrap = document.createElement('div');
     wrap.className = 'reader_float_review_with_range_panel_wrapper';
-    wrap.innerHTML = '<div class="reviews_panel"><span></span><button aria-label="关闭想法">关闭</button></div>';
-    wrap.querySelector('span').textContent = '段落 ' + underline.dataset.line + ' 的想法';
+    wrap.innerHTML = `<div class="wr_mask wr_mask_Show"></div><div class="float_panel_position_wrapper">
+      <div class="reviews_panel" data-test-panel>
+        <div class="reader_float_panel_reviewDetail">
+          <div class="reader_float_panel_reviewDetail_content ck ck-content"><p></p></div>
+          <div class="reader_float_panel_reviewDetail_comment_list_item_content">这段话让我想起自己之前读过的一本书。</div>
+          <div class="reader_float_panel_reviewDetail_comment_list_item_content">
+            <span class="reader_float_panel_reviewDetail_comment_list_item_content_reply">回复书友</span>
+            我也读过。
+          </div>
+          <button aria-label="关闭想法">关闭</button>
+        </div>
+      </div>
+    </div>`;
+    wrap.querySelector('p').textContent = '段落 ' + line + ' 的想法';
+    wrap.querySelector('.wr_mask').onclick = () => wrap.remove();
     wrap.querySelector('button').onclick = () => wrap.remove();
-    document.querySelector('.wr_horizontalReader_app_content').append(wrap);
+    chapter.append(wrap);
   };
   render();
 </script>

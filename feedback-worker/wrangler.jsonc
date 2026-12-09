@@ -1,0 +1,10 @@
+{
+  "name": "jvjian-feedback",
+  "main": "index.js",
+  "compatibility_date": "2026-11-26",
+  "preview_urls": false,
+  "ratelimits": [
+    { "name": "SENDER_LIMIT", "namespace_id": "452691", "simple": { "limit": 3, "period": 60 } },
+    { "name": "FEEDBACK_LIMIT", "namespace_id": "452692", "simple": { "limit": 15, "period": 60 } }
+  ]
+}

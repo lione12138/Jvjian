@@ -12,3 +12,6 @@
 /tests/regression.cjs
 /tests/web-data.cjs
 /tests/fixtures/reader-40055543.json
+.wrangler/
+/feedback-worker/.dev.vars*
+/feedback-worker/.env*

@@ -9,8 +9,17 @@ async function page(settings={},initialRoot=true){
   class Element{
     constructor(){this.listeners=new Map();this.style={cssText:''};this.hidden=false;this.value='';this.textContent='';}
     addEventListener(name,fn){this.listeners.set(name,fn);}
+    getAttribute(){return null;}
     setAttribute(){} append(){} contains(target){return target===this;}
-    attachShadow(){return {set innerHTML(value){},getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id);}};}
+    attachShadow(){return {set innerHTML(value){},getElementById(id){
+      if(!elements.has(id)){
+        const element=new Element();
+        element.hidden=id==='panel';
+        if(id==='floating-time-mode')element.parentElement=new Element();
+        elements.set(id,element);
+      }
+      return elements.get(id);
+    }};}
   }
   const body=new Element();
   Object.defineProperty(body,'clientWidth',{get(){return classes.has('jujian-single-page')?1059:1400;}});
@@ -26,8 +35,9 @@ async function page(settings={},initialRoot=true){
     }};
   const window={innerWidth:1400,innerHeight:760,addEventListener(name,fn){windowListeners.set(name,fn);},dispatchEvent(event){resizeCount++;windowListeners.get(event.type)?.(event);}};
   const context={document,window,Event:class{constructor(type){this.type=type;}},
+    requestAnimationFrame(){return 1;},cancelAnimationFrame(){},
     setTimeout(fn){const id=++nextTimer;timers.set(id,fn);return id;},clearTimeout(id){timers.delete(id);},
-    MutationObserver:class{constructor(fn){observers.push(fn);}observe(){}},
+    MutationObserver:class{constructor(fn){observers.push(fn);}observe(){}disconnect(){}},
     chrome:{storage:{local:{async get(defaults){return {...defaults,...settings};},async set(values){Object.assign(settings,values);}},onChanged:{addListener(fn){storageListener=fn;}}}}};
   vm.createContext(context);
   for(const script of require('../manifest.json').content_scripts[0].js){

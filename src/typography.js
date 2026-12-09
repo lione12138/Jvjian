@@ -30,12 +30,17 @@ const jujianTypography = (() => {
     },
   ];
 
+  function selectMarkup(controls) {
+    return controls.map(({key, label, options}) =>
+      `<label for="${key}">${label}<select id="${key}">${options.map(([value, name]) =>
+        `<option value='${value}'>${name}</option>`).join('')}</select></label>`).join('');
+  }
+
   return {
     controls,
     defaults: Object.fromEntries(controls.map(({key}) => [key, ''])),
-    markup: controls.map(({key, label, options}) =>
-      `<label for="${key}">${label}<select id="${key}">${options.map(([value, name]) =>
-        `<option value='${value}'>${name}</option>`).join('')}</select></label>`).join(''),
+    markup: selectMarkup(controls),
+    selectMarkup,
     valueFor({options}, value) {
       return options.some(([allowed]) => allowed === value) ? value : '';
     },

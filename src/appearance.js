@@ -12,6 +12,7 @@ const jujianAppearance = (() => {
     readerWallpaperY: 50,
     readerOuterBackground: 'follow',
     readerOuterColor: '#a9d7ac',
+    readerPanelFollowsBackground: false,
     readerTextColor: '',
   };
   const wallpaperPattern = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -46,6 +47,7 @@ const jujianAppearance = (() => {
       <option value="custom">单独选颜色</option>
     </select></label>
     <label id="outer-color-row" hidden>外侧颜色<input id="reader-outer-color" type="color"></label>
+    <label>设置面板跟随外侧背景<input id="reader-panel-follows-background" type="checkbox" style="width:auto"></label>
     <p id="appearance-status" role="status" hidden></p>
   </details>`;
   const textColorMarkup = `<label>自定义文字颜色<input id="reader-text-color-enabled" type="checkbox" style="width:auto"></label>
@@ -54,7 +56,7 @@ const jujianAppearance = (() => {
   function normalize(values) {
     const { readerBackground, readerCustomColor, readerWallpaper, readerWallpaperOpacity,
       readerWallpaperFit, readerWallpaperX, readerWallpaperY, readerOuterBackground,
-      readerOuterColor, readerTextColor } = values;
+      readerOuterColor, readerPanelFollowsBackground, readerTextColor } = values;
     const percent = (value, fallback) => Number.isInteger(value) ? Math.min(100, Math.max(0, value)) : fallback;
     const color = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
     return {
@@ -70,6 +72,7 @@ const jujianAppearance = (() => {
       readerOuterBackground: ['follow','native','custom'].includes(readerOuterBackground)
         ? readerOuterBackground : defaults.readerOuterBackground,
       readerOuterColor: color(readerOuterColor, defaults.readerOuterColor),
+      readerPanelFollowsBackground: readerPanelFollowsBackground === true,
       readerTextColor: color(readerTextColor, ''),
     };
   }
@@ -101,6 +104,7 @@ const jujianAppearance = (() => {
     const fit = byId('reader-wallpaper-fit');
     const outer = byId('reader-outer-background');
     const outerColor = byId('reader-outer-color');
+    const panelFollowsBackground = byId('reader-panel-follows-background');
     const textEnabled = byId('reader-text-color-enabled');
     const textColor = byId('reader-text-color');
     const sliders = [
@@ -144,6 +148,7 @@ const jujianAppearance = (() => {
       void persist({readerOuterBackground: outer.value});
     });
     outerColor.addEventListener('change', () => persist({readerOuterColor: outerColor.value}));
+    panelFollowsBackground.addEventListener('change', () => persist({readerPanelFollowsBackground: panelFollowsBackground.checked}));
     textEnabled.addEventListener('change', () => {
       refresh();
       void persist({readerTextColor: textEnabled.checked ? textColor.value : ''});
@@ -180,6 +185,7 @@ const jujianAppearance = (() => {
       fit.value = values.readerWallpaperFit;
       outer.value = values.readerOuterBackground;
       outerColor.value = values.readerOuterColor;
+      panelFollowsBackground.checked = values.readerPanelFollowsBackground;
       textEnabled.checked = Boolean(values.readerTextColor);
       if (values.readerTextColor) textColor.value = values.readerTextColor;
       for (const {key, input} of sliders) input.value = String(values[key]);
@@ -218,5 +224,5 @@ const jujianAppearance = (() => {
     return color ? `background-color:color-mix(in srgb,var(--jujian-outer-base),${color} var(--jujian-outer-strength))!important;` : '';
   }
 
-  return { defaults, markup, textColorMarkup, normalize, connect, paperStyles, outerStyles };
+  return { defaults, presets, markup, textColorMarkup, normalize, encodeWallpaper, connect, paperStyles, outerStyles };
 })();
